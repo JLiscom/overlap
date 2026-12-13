@@ -41,7 +41,7 @@ The app itself is pure static files — `npm run serve` is all you need to host 
 
 ## Service worker & deploys
 
-`sw.js` precaches the full app shell, serves same-origin GETs stale-while-revalidate, and falls back to the cached `index.html` for navigations when offline. The cache name (`overlap-v1`) **must be bumped on every deploy-affecting change** so clients deterministically refresh — after a deploy, a hard refresh may be needed once (v1 users saw stale builds; this is the documented fix). The precache list in `sw.js` covers every runtime file; add new files there and bump the version.
+`sw.js` precaches the full app shell, serves same-origin GETs stale-while-revalidate, and falls back to the cached `index.html` for navigations when offline. The cache name (`overlap-v1`) **must be bumped on every deploy-affecting change** so clients deterministically refresh — after a deploy, a hard refresh may be needed once (v1 users saw stale builds; this is the documented fix). The precache list in `sw.js` covers every runtime file; add new files there and bump the version. `.github/workflows/deploy.yml` automates deploys: on every push to `main` it runs the test suite, stages the runtime files, rewrites the cache name in the deployed copy to the short commit SHA (`overlap-<sha>`), and publishes to GitHub Pages — so the bump happens automatically and `sw.js`/`src/constants.js` in the repo need no manual version edits.
 
 ## Privacy (honest limits)
 

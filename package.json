@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "type": "module",
   "description": "Offline PWA: salted-hash QR matching for live events. No backend, no accounts, no network at runtime.",
+  "license": "MIT",
   "scripts": {
     "test": "node --test tests/*.test.js",
     "serve": "node scripts/serve.js",

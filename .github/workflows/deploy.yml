@@ -1,0 +1,67 @@
+name: Deploy to GitHub Pages
+
+# Publishes the static app shell to GitHub Pages on every push to main.
+# The app has no build step: we stage the runtime files (exactly the SW
+# precache set) and deploy them as-is.
+#
+# Service worker cache bump: sw.js documents that CACHE_NAME must change on
+# every deploy-affecting change. Rather than committing a vN bump back to
+# main (which would retrigger this workflow), we rewrite the cache name in
+# the staged copy to the deploy's short commit SHA. Every deploy therefore
+# gets a unique, deterministic cache name, and the SW activate handler purges
+# all other caches so clients refresh.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+      - run: npm test
+
+      - name: Stage runtime files
+        run: |
+          mkdir -p dist
+          cp index.html styles.css manifest.webmanifest sw.js dist/
+          cp -r src vendor icons dist/
+
+      - name: Bump service worker cache name (unique per deploy)
+        run: |
+          SHORT_SHA="${GITHUB_SHA::7}"
+          sed -i "s/overlap-v[0-9]*/overlap-${SHORT_SHA}/" dist/sw.js dist/src/constants.js
+          grep -n "CACHE_NAME = " dist/sw.js dist/src/constants.js
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    runs-on: ubuntu-latest
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
