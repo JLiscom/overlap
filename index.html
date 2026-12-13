@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Overlap</title>
+  <meta name="description" content="Offline PWA: salted-hash QR matching for live events. No backend, no accounts, no network at runtime.">
+  <meta name="theme-color" content="#4f46e5">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    // Set the theme before first paint (no flash). Inline + dependency-free.
+    (function () {
+      try {
+        var raw = localStorage.getItem('overlap.settings');
+        var theme = raw ? (JSON.parse(raw) || {}).theme : 'auto';
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+</head>
+<body>
+  <div id="app"></div>
+  <noscript>Overlap needs JavaScript. It runs entirely on your device — nothing is uploaded.</noscript>
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
